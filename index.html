@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoScreen — Window Screening</title>
+  <link rel="stylesheet" href="styles.css?v=20261203e" />
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">GS</div>
+      <div class="brand-title">GeoScreen</div>
+    </div>
+
+    <nav class="step-tabs" role="tablist">
+      <button class="step-tab active" data-step="setup" id="tabSetup">
+        <span class="step-num">1</span> Skala &amp; Window
+      </button>
+      <button class="step-tab" data-step="delineate" id="tabDelineate">
+        <span class="step-num">2</span> Delineasi
+      </button>
+      <button class="step-tab" data-step="results" id="tabResults">
+        <span class="step-num">3</span> Hasil
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-icon" id="btnThemeToggle" title="Ganti Light / Dark Mode">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN SHELL ================= -->
+  <div class="app-shell">
+
+    <!-- LEFT SIDEBAR: PHOTO & WINDOW LIST -->
+    <aside class="sidebar-left">
+      <div class="panel-header">
+        <span class="panel-title">Foto &amp; STA (<span id="photoCount">0</span>)</span>
+        <button class="btn btn-ghost btn-sm" id="btnClearAll" title="Hapus semua foto">Bersihkan</button>
+      </div>
+
+      <div class="upload-zone" id="uploadZone">
+        <div class="icon">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="label">Upload Foto</div>
+        <div class="hint">Klik atau seret JPG / PNG</div>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+      </div>
+
+      <div class="photo-list" id="photoList"></div>
+    </aside>
+
+    <!-- CENTER WORKSPACE (TABS 1 & 2) -->
+    <main class="workspace-center" id="canvasWorkspace">
+
+      <!-- TOOLBAR FOR TAB 1 (SETUP) -->
+      <div class="canvas-toolbar" id="toolbarSetup">
+        <div class="tool-group">
+          <button class="tool-btn active" data-tool="scale" id="toolScale" title="Tarik garis di atas meteran atau palu">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M2 12h20"/><path d="M6 12v-3"/><path d="M10 12v-2"/><path d="M14 12v-3"/><path d="M18 12v-2"/><path d="M2 9v6"/><path d="M22 9v6"/></svg>
+            Skala
+          </button>
+          <button class="tool-btn" data-tool="window" id="toolWindow" title="Geser atau ubah ukuran kotak window">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>
+            Window
+          </button>
+          <button class="tool-btn" data-tool="pan" id="toolPanSetup" title="Geser tampilan foto (tahan Spasi)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            Geser
+          </button>
+          <div class="tool-divider"></div>
+          <button class="btn btn-sm" id="btnAddWindow" disabled title="Tambah kotak window lain di foto ini">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Window
+          </button>
+          <button class="btn btn-danger btn-sm" id="btnDeleteWindowTop" disabled title="Hapus window aktif (Del)">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Hapus
+          </button>
+          <button class="btn btn-sm" id="btnFullCrop" disabled title="Gunakan seluruh foto sebagai 1 window 1x1 m">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            Penuh 1×1 m
+          </button>
+          <div class="tool-divider"></div>
+          <button class="btn btn-ghost btn-sm" id="btnUndoSetup" disabled title="Undo (Ctrl+Z)">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            Undo
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnRedoSetup" disabled title="Redo (Ctrl+Y)">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            Redo
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <button class="btn btn-ghost btn-sm" id="btnZoomOutSetup" title="Perkecil">−</button>
+          <span id="zoomLabelSetup" class="zoom-readout">100%</span>
+          <button class="btn btn-ghost btn-sm" id="btnZoomInSetup" title="Perbesar">+</button>
+          <button class="btn btn-ghost btn-sm" id="btnZoomFitSetup" title="Paskan layar">Fit</button>
+        </div>
+      </div>
+
+      <!-- TOOLBAR FOR TAB 2 (DELINEATE & QC) -->
+      <div class="canvas-toolbar hidden" id="toolbarDelineate">
+        <div class="tool-group">
+          <button class="tool-btn active" data-tool="pan" id="toolPanDel" title="Geser tampilan foto (tahan Spasi)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3"/><path d="M9 5l3-3 3 3"/><path d="M15 19l-3 3-3-3"/><path d="M19 9l3 3-3 3"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            Geser
+          </button>
+          <button class="tool-btn" data-tool="magic" id="toolMagic" title="Klik 1× pada batu untuk mendelineasi dengan model YOLO">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+            Magic Klik
+          </button>
+          <button class="tool-btn" data-tool="penOutline" id="toolPenOutline" title="Gambar garis batas fragmen secara manual">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>
+            Pena
+          </button>
+          <button class="tool-btn" data-tool="editShape" id="toolEditShape" title="Goreskan pena melintasi tepi poligon untuk mengisi cekungan (menambah) atau memotong tonjolan (mengurangi) otomatis">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 16c0-5 3.5-9 8-9 2.2 0 4.2.9 5.6 2.4"/><path d="M4 16c0 3 2.5 5 6 5 3.2 0 5.5-1.5 7-4"/><path d="M15 4l5 5-7 7-4 1 1-4 5-9z"/></svg>
+            Edit Bentuk
+          </button>
+          <button class="tool-btn" data-tool="brushErase" id="toolBrushErase" title="Hapus sebagian garis dengan kuas">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M20 20H7L3 16a2 2 0 0 1 0-2.83l9.17-9.17a2 2 0 0 1 2.83 0l6 6a2 2 0 0 1 0 2.83L14 20"/><line x1="8.5" y1="10.5" x2="14.5" y2="16.5"/></svg>
+            Penghapus
+          </button>
+          <button class="tool-btn" data-tool="deleteClast" id="toolDeleteClast" title="Klik 1× poligon untuk menghapusnya">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Hapus Poligon
+          </button>
+          <div class="tool-divider"></div>
+          <button class="btn btn-ghost btn-sm" id="btnUndo" disabled title="Undo (Ctrl+Z)">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            Undo
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btnRedo" disabled title="Redo (Ctrl+Y)">
+            <svg class="ico" viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+            Redo
+          </button>
+          <button class="tool-btn active-accent" id="btnToggleOutline" title="Tampilkan atau sembunyikan garis">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Garis ON</span>
+          </button>
+        </div>
+
+        <div class="tool-group">
+          <button class="btn btn-ghost btn-sm" id="btnZoomOutDel" title="Perkecil">−</button>
+          <span id="zoomLabelDel" class="zoom-readout">100%</span>
+          <button class="btn btn-ghost btn-sm" id="btnZoomInDel" title="Perbesar">+</button>
+          <button class="btn btn-ghost btn-sm" id="btnZoomFitDel" title="Paskan layar">Fit</button>
+        </div>
+      </div>
+
+      <!-- CANVAS STAGE -->
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="mainCanvas" class="hidden"></canvas>
+
+        <div class="empty-state" id="emptyState">
+          <h2>Upload Foto Singkapan</h2>
+          <p>Seret foto ke layar ini atau pilih lewat tombol di bawah.</p>
+          <button class="btn btn-primary" id="btnEmptyUpload">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Pilih Foto
+          </button>
+        </div>
+      </div>
+
+      <!-- STATUS BAR -->
+      <div class="canvas-statusbar">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="statusText">Siap</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR (INSPECTOR FOR TABS 1 & 2) -->
+    <aside class="sidebar-right" id="rightSidebar">
+
+      <!-- SETUP PANEL (TAB 1) -->
+      <div id="panelSetup">
+        <div class="section">
+          <div class="section-title">Identitas</div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Nama STA</label>
+            <input type="text" class="input" id="inputStaName" placeholder="Contoh: STA 38" disabled />
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Kalibrasi Skala</div>
+          <div class="row-2" style="margin-bottom:8px;">
+            <div class="field" style="margin-bottom:0;">
+              <label>Skala Asli (cm)</label>
+              <input type="number" class="input" id="inputScaleCm" value="100" min="1" max="2000" step="1" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Window (m)</label>
+              <input type="number" class="input" id="inputWindowM" value="1" min="0.1" max="10" step="0.1" />
+            </div>
+          </div>
+
+          <!-- KOREKSI KEMIRINGAN SKALA -->
+          <div class="subcard">
+            <div class="field" style="margin-bottom:7px;">
+              <label>
+                <span>Kemiringan Skala</span>
+                <span class="val" id="valScaleTilt">0° (×1.00)</span>
+              </label>
+              <input type="range" id="inputScaleTilt" min="0" max="55" step="1" value="0" disabled />
+            </div>
+            <div class="row-2" style="margin-bottom:7px;">
+              <button class="btn btn-accent btn-sm" id="btnEstimateTilt" disabled title="Koreksi kemiringan skala otomatis dengan AI">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+                Koreksi Skala
+              </button>
+              <button class="btn btn-sm" id="btnLockBoxAs1m" disabled title="Kunci ukuran kotak saat ini sebagai 1×1 m">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Kunci 1×1 m
+              </button>
+            </div>
+            <div class="field" id="tab1ApiKeyWrap" style="margin-bottom:0;">
+              <label style="font-size:11px;">
+                <span>Gemini API Key</span>
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="link-subtle">Ambil Key ↗</a>
+              </label>
+              <input type="password" class="input" id="inputGeminiKeyTab1" placeholder="AIza..." style="padding:5px 8px;font-size:11.5px;" />
+            </div>
+          </div>
+
+          <div class="field" id="scaleInfoBox">
+            <div class="warn-box">
+              Belum dikalibrasi. Gunakan <strong>Skala</strong> atau <strong>Penuh 1×1 m</strong>.
+            </div>
+          </div>
+          <button class="btn btn-sm btn-block" id="btnAllFullCrop" disabled>
+            Penuh 1×1 m (Semua Foto)
+          </button>
+        </div>
+
+        <div class="section">
+          <div class="section-title">
+            <span>Daftar Window</span>
+            <button class="btn btn-danger btn-sm" id="btnDeleteWindow" disabled>Hapus</button>
+          </div>
+          <div id="setupWindowList" style="display:flex;flex-direction:column;gap:6px;">
+            <span style="color:var(--text-muted);font-size:12px;">Belum ada window.</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <button class="btn btn-primary btn-block" id="btnGoDelineate" disabled>
+            Lanjut ke Delineasi
+            <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DELINEATE & QC PANEL (TAB 2) -->
+      <div id="panelDelineate" class="hidden">
+
+        <!-- LIVE RESULTS KPI -->
+        <div class="section">
+          <div class="section-title">
+            <span id="delWinTitle">Window</span>
+            <span id="delScaleBadge" style="font-size:11px;color:var(--blue-text);font-weight:700;">—</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card frag">
+              <div class="kpi-label">Fragmen (&gt; <span id="kpiMinMm">2.0</span> mm)</div>
+              <div class="kpi-value" id="kpiFragPct">—</div>
+            </div>
+            <div class="kpi-card mat">
+              <div class="kpi-label">Matriks</div>
+              <div class="kpi-value" id="kpiMatPct">—</div>
+            </div>
+          </div>
+          <div id="resWarning" class="warn-box hidden" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- AUTO SEGMENTATION CONTROLS (YOLO) -->
+        <div class="section">
+          <div class="section-title">Deteksi Otomatis</div>
+
+          <!-- CUSTOM TRAINED YOLO ONNX PANEL -->
+          <div id="yoloPanel" class="subcard subcard-yolo">
+            <label class="checkbox-row" style="margin-bottom:7px;">
+              <input type="checkbox" id="paramYoloHighDetail" checked />
+              Detail tinggi (multi-tile)
+            </label>
+            <div class="field" style="margin-bottom:8px;">
+              <label><span>Akurasi</span><span class="val" id="valYoloTightness">74</span></label>
+              <input type="range" id="paramYoloTightness" min="15" max="95" value="74" />
+            </div>
+            <div class="row-2">
+              <button class="btn btn-accent btn-sm" id="btnLoadYoloDefault">Muat Default</button>
+              <button class="btn btn-sm" id="btnLoadYoloFile">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                Pilih .onnx
+              </button>
+              <input type="file" id="yoloFileInput" accept=".onnx" hidden />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Sensitivitas <span class="val" id="valSens">50</span></label>
+            <input type="range" id="paramSens" min="5" max="95" value="50" />
+          </div>
+
+          <div class="field">
+            <label>Batas Min. (mm) <span class="val" id="valMinMm">2.0 mm</span></label>
+            <input type="range" id="paramMinMm" min="1" max="25" step="0.5" value="2" />
+          </div>
+
+          <div class="field">
+            <label>Kehalusan Garis <span class="val" id="valStab">68</span></label>
+            <input type="range" id="paramStab" min="0" max="100" value="68" />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="paramKeepExisting" checked />
+            Pertahankan garis lama
+          </label>
+
+          <div class="row-2" style="margin-top:8px;">
+            <button class="btn btn-accent" id="btnRunOne">Proses Ini</button>
+            <button class="btn btn-primary" id="btnRunAll">Semua</button>
+          </div>
+        </div>
+
+        <!-- MERGED SETTINGS: PENGATURAN -->
+        <div class="section">
+          <div class="section-title">Pengaturan</div>
+          <div class="field">
+            <label>Stabilizer Pena <span class="val" id="valPenStab">30</span></label>
+            <input type="range" id="paramPenStab" min="0" max="85" value="30" />
+          </div>
+          <div class="field">
+            <label>Ukuran Penghapus (px) <span class="val" id="valBrush">18</span></label>
+            <input type="range" id="paramBrush" min="4" max="70" value="18" />
+          </div>
+          <div class="field">
+            <label>Warna Garis</label>
+            <div class="swatch-row" id="colorSwatches">
+              <div class="swatch active" data-color="#FFE600" style="background:#FFE600;" title="Kuning"></div>
+              <div class="swatch" data-color="#FF2A2A" style="background:#FF2A2A;" title="Merah"></div>
+              <div class="swatch" data-color="#00F0FF" style="background:#00F0FF;" title="Cyan"></div>
+              <div class="swatch" data-color="#22FF66" style="background:#22FF66;" title="Hijau"></div>
+              <div class="swatch" data-color="#FF66E5" style="background:#FF66E5;" title="Magenta"></div>
+              <div class="swatch" data-color="#FFFFFF" style="background:#FFFFFF;" title="Putih"></div>
+              <input type="color" id="customLineColor" value="#FFE600" style="width:26px;height:24px;border:none;background:none;cursor:pointer;" title="Warna custom" />
+            </div>
+            <button class="btn btn-sm btn-block" id="btnApplyColorAll" style="margin-top:7px;">
+              Terapkan ke Semua Foto
+            </button>
+          </div>
+          <div class="field">
+            <label>Tebal Garis <span class="val" id="valLineWidth">3</span></label>
+            <input type="range" id="paramLineWidth" min="1" max="20" step="0.5" value="3" />
+          </div>
+          <div class="field">
+            <label>Isi Transparan <span class="val" id="valFillOp">0%</span></label>
+            <input type="range" id="paramFillOp" min="0" max="50" value="0" />
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="paramExportFull" checked />
+            Export foto utuh
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="paramShowBadge" />
+            Label persentase di foto
+          </label>
+          <button class="btn btn-danger btn-sm btn-block" id="btnClearMask" style="margin-top:6px;">Kosongkan Garis</button>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- TAB 3: RESULTS & EXPORT VIEW -->
+    <section class="results-view" id="resultsView">
+      <div class="results-header">
+        <h2>Hasil Analisis</h2>
+        <div class="export-bar">
+          <button class="btn" id="btnPreviewAll" disabled>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Preview
+          </button>
+          <button class="btn btn-primary" id="btnExportZip" disabled>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export ZIP
+          </button>
+          <button class="btn btn-accent" id="btnExportXlsx" disabled>
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            Excel
+          </button>
+          <button class="btn" id="btnExportCsv" disabled>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- TABLE 1: STA AVERAGES -->
+      <div class="card-block">
+        <h3>
+          <span>Rata-Rata per STA</span>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:500;" id="staSummaryCount">0 STA</span>
+        </h3>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="tableSTASummary">
+            <thead>
+              <tr>
+                <th>STA</th>
+                <th class="num">Window</th>
+                <th class="num">Fragmen (%)</th>
+                <th class="num">Matriks (%)</th>
+                <th class="num">Min – Max (%)</th>
+                <th class="num">Std Dev (%)</th>
+                <th class="num">Total Batu</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABLE 2: PER WINDOW DETAIL -->
+      <div class="card-block">
+        <h3>
+          <span>Detail per Window</span>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:500;" id="winDetailCount">0 Window</span>
+        </h3>
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="tableWinDetail">
+            <thead>
+              <tr>
+                <th>STA</th>
+                <th>Window</th>
+                <th>File</th>
+                <th class="num">Ukuran</th>
+                <th class="num">Skala (mm/px)</th>
+                <th class="num">Jumlah</th>
+                <th class="num">Tepi</th>
+                <th class="num">Fragmen (%)</th>
+                <th class="num">Matriks (%)</th>
+                <th class="num">Aksi</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- GALLERY OF DELINEATED ORIGINAL PHOTOS -->
+      <div class="card-block">
+        <h3>
+          <span>Preview Foto</span>
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:500;">Klik foto untuk memperbesar</span>
+        </h3>
+        <div class="gallery-grid" id="resultsGallery"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- FULL-SIZE EXPORT PREVIEW MODAL WITH ZOOM & PAN -->
+  <div class="preview-modal" id="previewModal">
+    <div class="preview-modal-header">
+      <div>
+        <div class="preview-modal-title" id="previewTitle">Preview</div>
+        <div class="preview-modal-stats" id="previewStats">—</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="preview-zoom-bar">
+          <button class="btn btn-ghost btn-sm" id="btnPreviewZoomOut" title="Perkecil (−)">−</button>
+          <span id="previewZoomLabel" class="zoom-readout">100%</span>
+          <button class="btn btn-ghost btn-sm" id="btnPreviewZoomIn" title="Perbesar (+)">+</button>
+          <button class="btn btn-ghost btn-sm" id="btnPreviewZoomFit" title="Reset zoom (0)">Fit</button>
+        </div>
+        <span id="previewCounter" style="font-size:12px;color:var(--text-muted);">1 / 1</span>
+        <button class="btn btn-sm" id="btnPreviewEdit">Edit</button>
+        <button class="btn btn-accent btn-sm" id="btnPreviewSave">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Simpan
+        </button>
+        <button class="btn btn-danger btn-sm" id="btnPreviewClose">Tutup</button>
+      </div>
+    </div>
+    <div class="preview-modal-body">
+      <button class="preview-nav-btn prev" id="btnPreviewPrev" title="Sebelumnya">‹</button>
+      <div class="preview-viewport" id="previewViewport">
+        <img id="previewImg" alt="Preview delineasi" />
+      </div>
+      <button class="preview-nav-btn next" id="btnPreviewNext" title="Berikutnya">›</button>
+    </div>
+    <div class="preview-modal-footer">
+      <span id="previewDimInfo" style="font-size:12px;color:var(--text-secondary);">—</span>
+      <span style="font-size:11.5px;color:var(--text-muted);">Scroll untuk zoom · Seret untuk geser · ← / → pindah foto · Esc tutup</span>
+    </div>
+  </div>
+
+  <!-- SAVE FORMAT DIALOG (PNG / JPG / SVG / TIFF IMAGEJ) -->
+  <div class="save-modal" id="saveModal">
+    <div class="save-card">
+      <div class="save-card-header">
+        <div>
+          <div class="save-card-title">Simpan Hasil</div>
+          <div class="save-card-sub" id="saveModalSub">—</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnSaveModalClose">Tutup</button>
+      </div>
+      <div class="save-options">
+        <button class="save-option" id="btnSaveFmtPng"><strong>PNG (.png)</strong></button>
+        <button class="save-option" id="btnSaveFmtJpg"><strong>JPG (.jpg)</strong></button>
+        <button class="save-option" id="btnSaveFmtSvg"><strong>SVG (.svg)</strong></button>
+        <button class="save-option" id="btnSaveFmtTif"><strong>TIFF (.tif)</strong></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROGRESS MODAL -->
+  <div class="progress-overlay" id="progressOverlay">
+    <div class="progress-card">
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+  </div>
+
+  <!-- GLOBAL DRAG & DROP OVERLAY -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="drop-overlay-box">
+      <div class="drop-icon">
+        <svg class="ico ico-xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <h2>Lepaskan Foto di Sini</h2>
+      <p>Mendukung JPG / PNG sekaligus</p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/segmentation.js?v=20261203b"></script>
+  <script src="js/yolo_engine.js?v=20261204a"></script>
+  <script src="js/ai_vision.js?v=20261203b"></script>
+  <script src="js/export.js?v=20261204c"></script>
+  <script src="js/app.js?v=20261204d"></script>
+</body>
+</html>

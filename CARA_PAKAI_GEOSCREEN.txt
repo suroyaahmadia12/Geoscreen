@@ -1,0 +1,219 @@
+========================================================================
+                  PANDUAN PENGGUNAAN GEOSCREEN
+          Analisis Window Screening Fragmen & Matriks Batuan
+========================================================================
+
+GeoScreen adalah aplikasi berbasis browser untuk melakukan delineasi
+fragmen batuan (> 2 mm, skala Wentworth) di dalam kotak window screening
+(standar 1x1 m), menghitung persentase Fragmen & Matriks otomatis per
+window maupun rata-rata per STA, serta mengekspor hasil gambar, masker
+ImageJ (.tif), dan tabel rekap Excel/CSV.
+
+
+------------------------------------------------------------------------
+1. CARA MEMBUKA APLIKASI
+------------------------------------------------------------------------
+A. Jika dibuka secara lokal di komputer Windows:
+   1. Pastikan folder "models" berisi file "rock_clast_yolo.onnx".
+   2. Klik dua kali file "Buka_GeoScreen.bat".
+   3. Browser akan otomatis terbuka ke http://localhost:8765.
+   4. Biarkan jendela hitam (terminal) tetap terbuka selama memakai
+      GeoScreen. Jangan membuka index.html langsung (file://) karena
+      browser akan memblokir pemuatan model otomatis.
+
+B. Jika dibuka lewat link web online (GitHub Pages / Netlify):
+   - Cukup buka tautan web di Microsoft Edge atau Google Chrome.
+   - Tidak perlu menjalankan file .bat ataupun menginstal Python.
+
+Catatan:
+- Koneksi internet dibutuhkan minimal 1x di awal untuk memuat runtime
+  ONNX Web dari CDN (setelah ter-cache browser akan lebih cepat).
+- Gunakan ikon Matahari/Bulan di pojok kanan atas untuk berganti antara
+  Dark Mode dan Light Mode.
+
+
+------------------------------------------------------------------------
+2. TAB 1 — SKALA & WINDOW
+------------------------------------------------------------------------
+Langkah menyiapkan foto singkapan dan menentukan kotak window 1x1 m:
+
+1. Unggah Foto Singkapan
+   - Klik area unggah di panel kiri atau tarik-lepas (drag & drop)
+     satu atau banyak foto singkapan sekaligus (JPG / PNG).
+   - Nama STA otomatis terbaca dari nama file (bisa diubah manual di
+     kolom "Nama STA"). Foto dengan Nama STA sama akan otomatis
+     dirata-ratakan pada tabel rekap akhir.
+
+2. Kalibrasi Skala
+   Pilih salah satu cara kalibrasi:
+   - Cara A (Ada pembanding skala: meteran / palu geologi):
+     1) Masukkan panjang pembanding di kolom "Panjang Pembanding (cm)"
+        (misal: 30 untuk palu geologi, 100 untuk meteran 1 m).
+     2) Pilih tool "Skala" di toolbar atas.
+     3) Tarik garis dari ujung ke ujung pembanding pada foto.
+     4) Kotak window 1x1 m akan otomatis dibuat sesuai skala tersebut.
+     5) Opsional: Jika pembanding miring terhadap lensa kamera (kedalaman
+        3D, bukan sekadar miring 2D menempel di bidang singkapan), atur
+        "Koreksi Skala (°)" atau klik "Auto" dengan API Key Gemini.
+
+   - Cara B (Foto sudah pas area singkapan / tanpa pembanding):
+     1) Klik "Penuh 1x1 m" di toolbar atas (atau "Penuh 1x1 m (Semua
+        Foto)" di panel kanan untuk menerapkan ke semua foto).
+     2) Jika foto tidak berbentuk 1:1 (misal 4:3 atau 16:9), kotak
+        window otomatis dibuat persegi 1:1 mengikuti sisi terpendeknya
+        dan berada di tengah — tinggal digeser ke area yang diinginkan.
+
+3. Mengatur Kotak Window
+   - Pilih tool "Window" untuk menggeser kotak atau menarik keempat
+     titik sudutnya agar ukurannya berubah.
+   - Klik "+ Window" (atau Ctrl+C lalu Ctrl+V) untuk membuat lebih dari
+     satu kotak window pada foto yang sama atau menyalinnya ke foto lain.
+   - Klik "Hapus" (atau tekan tombol Delete / Backspace) untuk menghapus
+     kotak window yang aktif.
+   - Jika ukuran kotak diubah manual dan ingin dijadikan acuan 1x1 m,
+     klik "Kunci Kotak = 1x1 m".
+   - Salah langkah? Gunakan "Undo" (Ctrl+Z) dan "Redo" (Ctrl+Y).
+
+4. Setelah semua foto memiliki kotak window, klik tombol
+   "Lanjut ke Delineasi ->" di kanan bawah untuk masuk ke Tab 2.
+
+
+------------------------------------------------------------------------
+3. TAB 2 — DELINEASI & KOREKSI
+------------------------------------------------------------------------
+Langkah mendelineasi fragmen batuan dan melakukan koreksi manual:
+
+A. Deteksi Otomatis (Panel Kanan)
+   - Detail tinggi (multi-tile): Centang agar fragmen berukuran kecil
+     ikut terdeteksi lebih tajam.
+   - Akurasi (15–95, bawaan 74): Semakin tinggi nilainya, garis batas
+     semakin ketat memeluk tepi batu asli.
+   - Sensitivitas (5–95): Semakin tinggi nilainya, semakin banyak
+     fragmen (termasuk yang samar/kecil) yang ikut dideteksi.
+   - Batas Min. (mm): Batas diameter minimum fragmen (bawaan 2.0 mm
+     sesuai klasifikasi Wentworth).
+   - Kehalusan Garis (0–100): Mengatur tingkat penghalusan poligon
+     otomatis.
+   - Pertahankan garis lama: Jika dicentang, garis yang sudah kamu
+     koreksi/gambar manual tidak akan tertimpa saat klik deteksi ulang.
+   - Klik "Proses Ini" untuk mendelineasi window yang sedang aktif,
+     atau "Semua" untuk mendelineasi seluruh window sekaligus.
+   - Tombol "Pilih .onnx" bisa digunakan bila ingin memuat file model
+     .onnx secara manual.
+
+B. Alat Koreksi Manual (Toolbar Atas)
+   - Geser: Menggeser tampilan kanvas (atau tahan tombol Spasi sambil
+     seret dengan tool apa pun). Scroll mouse untuk zoom in/out.
+   - Magic Klik: Klik 1x tepat pada batu yang terlewat agar otomatis
+     terdelineasi mengikuti bentuk batunya (instan setelah "Proses Ini").
+   - Pena: Gambar garis mengelilingi tepi fragmen secara manual. Saat
+     pena dilepas, ujung akhir otomatis tersambung ke titik awal.
+     Poligon batu lain di sebelahnya tetap terkunci (tidak tertimpa).
+   - Edit Bentuk (Pena Reshape): Ubah bentuk poligon yang sudah ada
+     tanpa perlu menarik titik-titik sudut:
+     * Mengisi cekungan / memperluas: Mulai gores dari dalam/tepi
+       poligon, lengkungkan ke luar mengikuti tepi batu asli, lalu
+       kembali menyentuh tepi poligon.
+     * Memotong tonjolan / mengurangi: Mulai gores dari luar/tepi
+       poligon, potong ke dalam menyusuri batas yang diinginkan, lalu
+       keluar/menyentuh tepi poligon lagi.
+     * Pratinjau bayangan oranye putus-putus akan tampil secara
+       langsung sebelum pena dilepas.
+   - Penghapus: Hapus sebagian poligon dengan kuas lingkaran (atur
+     diameternya di "Ukuran Penghapus (px)").
+   - Hapus Poligon: Klik 1x pada poligon mana saja untuk menghapusnya
+     secara utuh tanpa memengaruhi batu di sebelahnya.
+   - Undo / Redo: Batalkan (Ctrl+Z) atau ulangi (Ctrl+Y / Ctrl+Shift+Z)
+     hingga 25 langkah terakhir.
+   - Garis: Sembunyikan/tampilkan sementara garis delineasi untuk
+     memeriksa kenampakan batu aslinya.
+
+C. Pengaturan Tampilan Garis (Panel Kanan — Menu "Pengaturan")
+   - Stabilizer Pena: Meredam getaran tangan saat memakai Pena /
+     Edit Bentuk (0 = mentah 1:1, makin besar makin halus).
+   - Ukuran Penghapus (px): Mengatur besar lingkaran penghapus.
+   - Kosongkan Garis: Menghapus seluruh poligon pada window aktif.
+   - Warna Garis: Pilih warna garis delineasi untuk foto ini (klik
+     "Terapkan ke Semua Foto" untuk menyamakan ke seluruh foto).
+   - Tebal Garis (1–20): Mengatur ketebalan garis poligon & kotak
+     window (ketebalan kotak dan garis delineasi selalu sama).
+   - Isi Transparan (0–65%): Opsional mengisi warna transparan di dalam
+     poligon fragmen.
+
+Persentase Fragmen (%) dan Matriks (%) di pojok kanan atas selalu
+terhitung otomatis secara real-time setiap kali ada perubahan.
+
+
+------------------------------------------------------------------------
+4. TAB 3 — HASIL & EXPORT
+------------------------------------------------------------------------
+1. Rekap Rata-Rata per STA
+   - Menampilkan jumlah window, rata-rata % Fragmen, % Matriks, nilai
+     Min, Max, dan Standar Deviasi untuk setiap STA.
+
+2. Detail per Window Screening
+   - Menampilkan rincian setiap kotak window (ukuran, skala mm/px,
+     jumlah fragmen, % Fragmen, dan % Matriks).
+
+3. Galeri Hasil & Preview
+   - Klik tombol "Preview" pada kartu foto (atau "Preview Semua") untuk
+     membuka tampilan layar penuh.
+   - Di dalam jendela Preview:
+     * Scroll mouse / tombol + dan - untuk zoom (100%–800%), seret
+       untuk menggeser, klik "Fit" atau tekan 0 untuk reset.
+     * Gunakan panah kiri/kanan (<- / ->) untuk berpindah antar foto.
+     * Klik "Edit" untuk langsung kembali memperbaiki foto tersebut di
+       Tab 2.
+     * Klik "Simpan" untuk memilih format penyimpanan:
+       - PNG (.png)  : Foto asli penuh + kotak & garis kualitas penuh
+       - JPG (.jpg)  : Foto asli penuh + kotak & garis ukuran ringan
+       - SVG (.svg)  : Format vektor (bisa diedit ulang di Corel/AI)
+       - TIFF (.tif) : Masker biner 8-bit area kotak window (0 = matriks,
+                       255 = fragmen), siap buka langsung di ImageJ.
+
+4. Export Massal (Bagian Atas Tab 3)
+   - Excel (.xlsx) : Tabel 2 sheet (Rekap STA + Detail Window).
+   - CSV           : Data tabel format teks koma (UTF-8).
+   - Export ZIP    : Mengemas sekaligus seluruh foto delineasi (.png),
+                     seluruh masker biner ImageJ (.tif), Excel (.xlsx),
+                     dan CSV dalam satu arsip ZIP.
+
+Catatan Simpan:
+- Pada Edge/Chrome (via Buka_GeoScreen.bat atau web HTTPS), klik simpan
+  akan langsung memunculkan jendela Save As Windows Explorer agar kamu
+  bisa memilih folder dan nama file secara langsung.
+
+
+------------------------------------------------------------------------
+5. RINGKASAN SHORTCUT KEYBOARD
+------------------------------------------------------------------------
+[Tab 1 — Skala & Window]
+- Ctrl + Z            : Undo perubahan skala / kotak window
+- Ctrl + Y            : Redo (atau Ctrl + Shift + Z)
+- Ctrl + C / Ctrl + V : Salin & tempel kotak window (bisa lintas foto)
+- Delete / Backspace  : Hapus kotak window aktif
+- Tahan Spasi + Seret : Geser (pan) kanvas
+- Scroll Mouse        : Zoom in / zoom out
+
+[Tab 2 — Delineasi & Koreksi]
+- Ctrl + Z            : Undo delineasi / koreksi
+- Ctrl + Y            : Redo (atau Ctrl + Shift + Z)
+- Tahan Spasi + Seret : Geser (pan) kanvas
+- Scroll Mouse        : Zoom in / zoom out
+
+[Jendela Preview Tab 3]
+- Panah Kiri / Kanan  : Pindah ke foto sebelumnya / berikutnya
+- + / - / Scroll      : Zoom in / zoom out
+- 0                   : Reset zoom ke Fit
+- Esc                 : Tutup jendela Preview / Simpan
+
+
+------------------------------------------------------------------------
+6. PERHITUNGAN GEOLOGI
+------------------------------------------------------------------------
+- % Fragmen = (Total piksel unik fragmen > batas mm / Total piksel
+               kotak window) x 100%
+- % Matriks = 100% - % Fragmen
+- Rata-Rata STA = Rata-rata aritmetika dari seluruh window pada STA
+  yang sama.
+========================================================================
